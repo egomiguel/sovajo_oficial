@@ -23,9 +23,9 @@ namespace UKA
 		public:
 			ImplantsMatchFinalInfo(Knee* pKnee, FemurImplant* pFemurImplant, const TibiaImplant pTibiaImplant, const itk::Rigid3DTransform<>::Pointer pImplantToBoneFemurTransform, const itk::Rigid3DTransform<>::Pointer pImplantToBoneTibiaTransform);
 			~ImplantsMatchFinalInfo();
-			ResectionThickness GetTibiaProtrudes() const;
-			ResectionThickness GetFemurProtrudesAxial() const;
-			ResectionThickness GetFemurProtrudesCoronal() const;
+			ResectionThickness GetTibiaResectionThickness() const;
+			ResectionThickness GetFemurResectionThicknessAxial() const;
+			ResectionThickness GetFemurResectionThicknessCoronal() const;
 
 			/*
 			   Updates the femur transformation internally on the object. Return the new translation
@@ -52,22 +52,22 @@ namespace UKA
 			//std::vector<PointTypeITK> getImplantKneeCapPath() const;
 
 			/*
-			   Change the protrudes of tibia implant. Updates the tibia transformation internally
+			   Change the Resection Thickness of tibia implant. Updates the tibia transformation internally
 			   on the object with the new translation. Return the new translation
 			*/
-			itk::Vector< double, 3 > SetTibiaProtrudes(double proud);
+			itk::Vector< double, 3 > SetTibiaResectionThickness(double proud);
 
 			/*
-			   Change the protrudes of the femur axial view. Updates the femur transformation internally
+			   Change the Resection Thickness of the femur axial view. Updates the femur transformation internally
 			   on the object with the new translation. Return the new translation
 			*/
-			itk::Vector< double, 3 > SetFemurProtrudesAxial(double proud);
+			itk::Vector< double, 3 > SetFemurResectionThicknessAxial(double proud);
 
 			/*
-			  Change the protrudes of the femur coronal view. Updates the femur transformation internally
+			  Change the Resection Thickness of the femur coronal view. Updates the femur transformation internally
 			  on the object with the new translation. Return the new translation
 		   */
-			itk::Vector< double, 3 > SetFemurProtrudesCoronal(double proud);
+			itk::Vector< double, 3 > SetFemurResectionThicknessCoronal(double proud);
 
 			/*
 				Change the flexion angle of the femur implant. Updates the femur implant transformation internally

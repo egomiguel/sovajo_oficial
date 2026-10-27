@@ -538,9 +538,9 @@ namespace TEST_PKA
 		std::cout << "5555555555555555555555555555555555555555" << std::endl;
 		matchFinalInfo.test();
 		std::cout << "666666666666666666666666666666666" << std::endl;
-		matchFinalInfo.SetTibiaProtrudes(-5);
-		matchFinalInfo.SetFemurProtrudesAxial(-5);
-		matchFinalInfo.SetFemurProtrudesCoronal(-5);
+		matchFinalInfo.SetTibiaResectionThickness(-5);
+		matchFinalInfo.SetFemurResectionThicknessAxial(-5);
+		matchFinalInfo.SetFemurResectionThicknessCoronal(-5);
 		matchFinalInfo.setFemurPCAAngle(0);
 
 		std::cout << "777777777777777777777777777777777777777777" << std::endl;

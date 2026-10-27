@@ -948,7 +948,7 @@ double ImplantsMatchFinalInfo::GetTibiaVarusAngle() const
     }
 }
 
-ResectionThickness ImplantsMatchFinalInfo::GetTibiaProtrudes() const
+ResectionThickness ImplantsMatchFinalInfo::GetTibiaResectionThickness() const
 {
     Plane planeTemp = tibiaImplant.getTibiaPlane();
     planeTemp.reverseByPoint(tibiaImplant.getExteriorPoint(), false);
@@ -973,7 +973,7 @@ ResectionThickness ImplantsMatchFinalInfo::GetTibiaProtrudes() const
     return result;
 }
 
-ResectionThickness ImplantsMatchFinalInfo::GetFemurProtrudesCoronal() const
+ResectionThickness ImplantsMatchFinalInfo::GetFemurResectionThicknessCoronal() const
 {
     Plane planeTemp = femurImplant->getPosterior();
     planeTemp.reverseByPoint(femurImplant->getRodTopPoint());
@@ -997,7 +997,7 @@ ResectionThickness ImplantsMatchFinalInfo::GetFemurProtrudesCoronal() const
 }
 
 
-itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetTibiaProtrudes(double proud)
+itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetTibiaResectionThickness(double proud)
 {
 	Point movePlateau;
 	double distance = proud - tibiaImplant.getImplantInfo().tibiaThickness - tibiaImplant.getImplantInfo().tibiaSpacer + knee->getTibiaCartilage();
@@ -1035,7 +1035,7 @@ itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetTibiaProtrudes(double proud)
 }
 
 
-itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurProtrudesCoronal(double proud)
+itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurResectionThicknessCoronal(double proud)
 {
     Point movePoint;
 	double distance = proud - femurImplant->getImplantInfo().femurPosteriorThickness + knee->getFemurCartilage();
@@ -1073,7 +1073,7 @@ itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurProtrudesCoronal(double
     return newTranslation;
 }
 
-itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurProtrudesAxial(double proud)
+itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurResectionThicknessAxial(double proud)
 {
     Point movePoint;
 	double distance = proud - femurImplant->getImplantInfo().femurDistalThickness + knee->getFemurCartilage();
@@ -1111,7 +1111,7 @@ itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurProtrudesAxial(double p
     return newTranslation;
 }
 
-ResectionThickness ImplantsMatchFinalInfo::GetFemurProtrudesAxial() const
+ResectionThickness ImplantsMatchFinalInfo::GetFemurResectionThicknessAxial() const
 {
     Plane planeTemp = femurImplant->getDistalPlane();
     planeTemp.reverseByPoint(femurImplant->getRodTopPoint());
@@ -1407,9 +1407,9 @@ void ImplantsMatchFinalInfo::setTibiaTransform(const itk::Rigid3DTransform<>::Po
 
 void ImplantsMatchFinalInfo::test()
 {
-    ResectionThickness tibia = GetTibiaProtrudes();
-    ResectionThickness axialFemur = GetFemurProtrudesAxial();
-    ResectionThickness coronalFemur = GetFemurProtrudesCoronal();
+    ResectionThickness tibia = GetTibiaResectionThickness();
+    ResectionThickness axialFemur = GetFemurResectionThicknessAxial();
+    ResectionThickness coronalFemur = GetFemurResectionThicknessCoronal();
     double varusAngle = GetFemurVarusAngle();
     double flexionAngle = GetFemurFlexionAngle();
     double slopeAngle = GetTibiaImplantSlopeAngle();
@@ -1425,9 +1425,9 @@ void ImplantsMatchFinalInfo::test()
     std::cout << "Tibia Varus: " << tibiaVarus << std::endl;
     std::cout << "TEA: " << TEAAngle << std::endl;
     std::cout << "PCA: " << PCAAngle << std::endl;
-    std::cout << "Tibia protrudes: " << tibia.SurgerySide << std::endl;
-    std::cout << "Femur protrudes axial: " << axialFemur.SurgerySide << std::endl;
-    std::cout << "Femur protrudes coronal: " << coronalFemur.SurgerySide << std::endl;
+    std::cout << "Tibia ResectionThickness: " << tibia.SurgerySide << std::endl;
+    std::cout << "Femur ResectionThickness axial: " << axialFemur.SurgerySide << std::endl;
+    std::cout << "Femur ResectionThickness coronal: " << coronalFemur.SurgerySide << std::endl;
 
     std::cout << "Translation femur: " << femurTranslation << std::endl;
     std::cout << "Translation tibia: " << tibiaTranslation << std::endl;
