@@ -55,19 +55,19 @@ namespace UKA
 			   Change the Resection Thickness of tibia implant. Updates the tibia transformation internally
 			   on the object with the new translation. Return the new translation
 			*/
-			itk::Vector< double, 3 > SetTibiaResectionThickness(double proud);
+			itk::Vector< double, 3 > SetTibiaResectionThickness(double pThickness);
 
 			/*
 			   Change the Resection Thickness of the femur axial view. Updates the femur transformation internally
 			   on the object with the new translation. Return the new translation
 			*/
-			itk::Vector< double, 3 > SetFemurResectionThicknessAxial(double proud);
+			itk::Vector< double, 3 > SetFemurResectionThicknessAxial(double pThickness);
 
 			/*
 			  Change the Resection Thickness of the femur coronal view. Updates the femur transformation internally
 			  on the object with the new translation. Return the new translation
 		   */
-			itk::Vector< double, 3 > SetFemurResectionThicknessCoronal(double proud);
+			itk::Vector< double, 3 > SetFemurResectionThicknessCoronal(double pThickness);
 
 			/*
 				Change the flexion angle of the femur implant. Updates the femur implant transformation internally

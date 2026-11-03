@@ -959,15 +959,15 @@ ResectionThickness ImplantsMatchFinalInfo::GetTibiaResectionThickness() const
 
 	if (knee->getSurgerySide() == SurgerySideEnum::KLateral)
 	{
-		result.SurgerySide = tibiaImplant.getImplantInfo().tibiaThickness + 
-			tibiaImplant.getImplantInfo().tibiaSpacer + tibia.eval(knee->getLateralPlateau()) - knee->getTibiaCartilage();
-		//result.NoSurgerySide = tibia.eval(knee->getMedialPlateau());
+		result.SurgerySide = tibia.eval(knee->getLateralPlateau());
+			/*tibiaImplant.getImplantInfo().tibiaThickness +
+			tibiaImplant.getImplantInfo().tibiaSpacer + tibia.eval(knee->getLateralPlateau()) - knee->getTibiaCartilage();*/
 	}
 	else
 	{
-		//result.NoSurgerySide = tibia.eval(knee->getLateralPlateau());
-		result.SurgerySide = tibiaImplant.getImplantInfo().tibiaThickness + 
-			tibiaImplant.getImplantInfo().tibiaSpacer + tibia.eval(knee->getMedialPlateau()) - knee->getTibiaCartilage();
+		result.SurgerySide = tibia.eval(knee->getMedialPlateau());
+			/*tibiaImplant.getImplantInfo().tibiaThickness + 
+			tibiaImplant.getImplantInfo().tibiaSpacer + tibia.eval(knee->getMedialPlateau()) - knee->getTibiaCartilage();*/
 	}
 
     return result;
@@ -984,23 +984,23 @@ ResectionThickness ImplantsMatchFinalInfo::GetFemurResectionThicknessCoronal() c
 
 	if (knee->getSurgerySide() == SurgerySideEnum::KLateral)
 	{
-		result.SurgerySide = femurImplant->getImplantInfo().femurPosteriorThickness + femur.eval(knee->getLateralCondyle()) - knee->getFemurCartilage();
-		//result.NoSurgerySide = femur.eval(knee->getMedialCondyle());
+		result.SurgerySide = femur.eval(knee->getLateralCondyle());
+			//femurImplant->getImplantInfo().femurPosteriorThickness + femur.eval(knee->getLateralCondyle()) - knee->getFemurCartilage();
 	}
 	else
 	{
-		//result.NoSurgerySide = femur.eval(knee->getLateralCondyle());
-		result.SurgerySide = femurImplant->getImplantInfo().femurPosteriorThickness + femur.eval(knee->getMedialCondyle()) - knee->getFemurCartilage();
+		result.SurgerySide = femur.eval(knee->getMedialCondyle());
+			//femurImplant->getImplantInfo().femurPosteriorThickness + femur.eval(knee->getMedialCondyle()) - knee->getFemurCartilage();
 	}
 
     return result;
 }
 
 
-itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetTibiaResectionThickness(double proud)
+itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetTibiaResectionThickness(double pThickness)
 {
 	Point movePlateau;
-	double distance = proud - tibiaImplant.getImplantInfo().tibiaThickness - tibiaImplant.getImplantInfo().tibiaSpacer + knee->getTibiaCartilage();
+	double distance = pThickness;// -tibiaImplant.getImplantInfo().tibiaThickness - tibiaImplant.getImplantInfo().tibiaSpacer + knee->getTibiaCartilage();
 
 	if (knee->getSurgerySide() == SurgerySideEnum::KLateral)
 	{
@@ -1035,10 +1035,10 @@ itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetTibiaResectionThickness(doub
 }
 
 
-itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurResectionThicknessCoronal(double proud)
+itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurResectionThicknessCoronal(double pThickness)
 {
     Point movePoint;
-	double distance = proud - femurImplant->getImplantInfo().femurPosteriorThickness + knee->getFemurCartilage();
+	double distance = pThickness;// -femurImplant->getImplantInfo().femurPosteriorThickness + knee->getFemurCartilage();
 
 	if (knee->getSurgerySide() == SurgerySideEnum::KLateral)
 	{
@@ -1073,10 +1073,10 @@ itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurResectionThicknessCoron
     return newTranslation;
 }
 
-itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurResectionThicknessAxial(double proud)
+itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetFemurResectionThicknessAxial(double pThickness)
 {
     Point movePoint;
-	double distance = proud - femurImplant->getImplantInfo().femurDistalThickness + knee->getFemurCartilage();
+	double distance = pThickness;// -femurImplant->getImplantInfo().femurDistalThickness + knee->getFemurCartilage();
 
 	if (knee->getSurgerySide() == SurgerySideEnum::KLateral)
 	{
@@ -1121,12 +1121,13 @@ ResectionThickness ImplantsMatchFinalInfo::GetFemurResectionThicknessAxial() con
 
 	if (knee->getSurgerySide() == SurgerySideEnum::KLateral)
 	{
-		result.SurgerySide = femurImplant->getImplantInfo().femurDistalThickness + femur.eval(knee->getLateralInferiorFemurPoint()) - knee->getFemurCartilage();
+		result.SurgerySide = femur.eval(knee->getLateralInferiorFemurPoint());
+			//femurImplant->getImplantInfo().femurDistalThickness + femur.eval(knee->getLateralInferiorFemurPoint()) - knee->getFemurCartilage();
 	}
 	else
 	{
-		//result.NoSurgerySide = femur.eval(knee->getLateralInferiorFemurPoint());
-		result.SurgerySide = femurImplant->getImplantInfo().femurDistalThickness + femur.eval(knee->getMedialInferiorFemurPoint()) - knee->getFemurCartilage();
+		result.SurgerySide = femur.eval(knee->getMedialInferiorFemurPoint());
+			//femurImplant->getImplantInfo().femurDistalThickness + femur.eval(knee->getMedialInferiorFemurPoint()) - knee->getFemurCartilage();
 	}
 	
     return result;
