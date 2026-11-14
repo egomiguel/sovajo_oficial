@@ -248,18 +248,18 @@ const itk::Rigid3DTransform<>::Pointer ImplantsMatchFinalInfo::setTibiaSlopeAngl
     return getITKTibiaTransform();
 }
 
-double ImplantsMatchFinalInfo::GetTibiaImplantSlopeAngle() const
+double ImplantsMatchFinalInfo::GetTibiaImplantSlopeAngle(const Point& pNormal, const Point& pOrigin) const
 {
     Point tibiaAxis = knee->getTibiaKneeCenter() - knee->getAnkleCenter();
     Plane tibiaHelp;
     tibiaHelp.init(tibiaAxis, knee->getTibiaKneeCenter());
 
     Point boneAP = -(knee->getTibiaTubercle() - knee->getPclCenterPoint());
-    boneAP = tibiaHelp.getProjectionVector(boneAP);
+    Point boneApProj = tibiaHelp.getProjectionVector(boneAP);
 
-    Point implantAP = -(tibiaImplant.getTibiaVectorAP());
-    cv::Mat implantAPMat = tibiaRotation * (implantAP.ToMatPoint());
-    implantAP = Point(implantAPMat);
+	Plane implantPlane;
+	implantPlane.init(pNormal, pOrigin);
+	Point implantAP = implantPlane.getProjectionVector(boneAP);
 
     Plane sagital;
 	sagital.init(tibiaAxis.cross(boneAP), knee->getTibiaKneeCenter());
@@ -269,11 +269,11 @@ double ImplantsMatchFinalInfo::GetTibiaImplantSlopeAngle() const
         tibiaHelp.reverse();
     }
 
-    boneAP = sagital.getProjectionVector(boneAP);
+    boneApProj = sagital.getProjectionVector(boneApProj);
     implantAP = sagital.getProjectionVector(implantAP);
 
     LegAngle legAngle;
-    double angle = legAngle.getAngleBetweenVectors(boneAP, implantAP);
+    double angle = legAngle.getAngleBetweenVectors(boneApProj, implantAP);
 
     Point newPoint = knee->getTibiaKneeCenter() + implantAP;
 
@@ -456,30 +456,23 @@ const itk::Rigid3DTransform<>::Pointer ImplantsMatchFinalInfo::setFemurTEAAngle(
     return getITKFemurTransform();
 }
 
-double ImplantsMatchFinalInfo::GetFemurImplantTEAAngle() const
+double ImplantsMatchFinalInfo::GetFemurImplantTEAAngle(const Point& pNormal) const
 {
-    Plane coronal;
-	coronal.init(knee->getFemurDirectVectorAP(), knee->getFemurKneeCenter());
+    Plane sagital;
+	sagital.init(knee->getFemurVectorLateralTEA(), knee->getFemurKneeCenter());
 
     Plane axial;
     axial.init(knee->getDirectVectorFemurAxis(), knee->getFemurKneeCenter());
 
-    Point vectorBoneTEA = knee->getFemurVectorTEA();
-    cv::Mat vectorimplantTEAMat = femurRotation * (femurImplant.getDirectVectorTEA().ToMatPoint());
-    Point vectorimplantTEA = Point(vectorimplantTEAMat);
+    Point vectorBoneAP = knee->getFemurDirectVectorAP();
+    Point vectorimplantAP = pNormal;
     LegAngle legAngle;
-    double angle = legAngle.getAngleBetweenVectors(axial.getProjectionVector(vectorBoneTEA), axial.getProjectionVector(vectorimplantTEA));
+    double angle = legAngle.getAngleBetweenVectors(axial.getProjectionVector(vectorBoneAP), axial.getProjectionVector(vectorimplantAP));
 
-	Point refVector = axial.getProjectionVector(vectorimplantTEA);
-
-	if (knee->getIsRight() == false)
-	{
-		refVector = -refVector;
-	}
-
+	Point refVector = axial.getProjectionVector(vectorimplantAP);
     Point newPoint = knee->getFemurKneeCenter() + refVector;
 
-    if (coronal.eval(newPoint) > 0)
+    if (sagital.eval(newPoint) > 0)
     {
         return angle;
     }
@@ -583,7 +576,7 @@ const itk::Rigid3DTransform<>::Pointer ImplantsMatchFinalInfo::setFemurPCAAngle(
 	//return setFemurTEAAngle(myAngle);
 }
 
-double ImplantsMatchFinalInfo::GetFemurImplantPCAAngle() const
+double ImplantsMatchFinalInfo::GetFemurImplantPCAAngle(const Point& pNormal) const
 {
     Plane axial;
     axial.init(knee->getDirectVectorFemurAxis(), knee->getFemurKneeCenter());
@@ -595,20 +588,10 @@ double ImplantsMatchFinalInfo::GetFemurImplantPCAAngle() const
 
     Point vectorBonePCA = knee->getMedialCondyle() - knee->getLateralCondyle();
     vectorBonePCA = axial.getProjectionVector(vectorBonePCA);
+
     LegAngle legAngle;
-
-    double sameDirection = 1.0;
-    if (knee->getIsRight() == false)
-    {
-        sameDirection = -1.0;
-    }
-
-    cv::Mat vectorimplantTEAMat = femurRotation * (femurImplant.getDirectVectorTEA().ToMatPoint());
-    Point vectorimplantTEA = Point(vectorimplantTEAMat);
-    vectorimplantTEA = axial.getProjectionVector(vectorimplantTEA);
-    vectorimplantTEA = sameDirection * vectorimplantTEA;
-    
-    double angle = legAngle.getAngleBetweenVectors(vectorBonePCA, vectorimplantTEA);
+	Point vectorImplant = axial.getProjectionVector(pNormal);
+    double angle = abs(90 - legAngle.getAngleBetweenVectors(vectorBonePCA, vectorImplant));
 
     Plane femurHelp = axial.getPerpendicularPlane(knee->getMedialCondyle(), knee->getLateralCondyle());
     if (femurHelp.eval(knee->getFemurKneeCenter()) < 0)
@@ -616,7 +599,10 @@ double ImplantsMatchFinalInfo::GetFemurImplantPCAAngle() const
         femurHelp.reverse();
     }
 
-    Point newPoint = knee->getLateralCondyle() + vectorimplantTEA;
+	Plane femurHelpImplant;
+	femurHelpImplant.init(pNormal, knee->getLateralCondyle());
+
+    Point newPoint = knee->getLateralCondyle() + femurHelpImplant.getProjectionVector(vectorBonePCA);
 
     if (femurHelp.eval(newPoint) >= 0)
     {
@@ -677,18 +663,51 @@ const itk::Rigid3DTransform<>::Pointer ImplantsMatchFinalInfo::setFemurVarusAngl
     return getITKFemurTransform();
 }
 
-double ImplantsMatchFinalInfo::GetFemurVarusAngle() const
+FemurDistalPlaneInfo ImplantsMatchFinalInfo::getFemurDistalPlaneInfo(const Point& pNormal, const Point& pOrigin)
+{
+	auto thickness = GetFemurResectionAxial(pNormal, pOrigin);
+	FemurDistalPlaneInfo info;
+	info.angleFlexion = GetFemurFlexionAngle(pNormal);
+	info.angleVarus = GetFemurVarusAngle(pNormal);
+	info.lateralThickness = thickness.lateral;
+	info.medialThickness = thickness.medial;
+	return info;
+}
+
+FemurPosteriorPlaneInfo ImplantsMatchFinalInfo::getFemurPosteriorPlaneInfo(const Point& pNormal, const Point& pOrigin)
+{
+	auto thickness = GetFemurResectionCoronal(pNormal, pOrigin);
+	FemurPosteriorPlaneInfo info;
+	info.anglePCA = GetFemurImplantPCAAngle(pNormal);
+	info.angleTEA = GetFemurImplantTEAAngle(pNormal);
+	info.lateralThickness = thickness.lateral;
+	info.medialThickness = thickness.medial;
+	return info;
+}
+
+TibiaPlaneInfo ImplantsMatchFinalInfo::getTibiaPlaneInfo(const Point& pNormal, const Point& pOrigin)
+{
+	auto thickness = GetTibiaResection(pNormal, pOrigin);
+	TibiaPlaneInfo info;
+	info.angleSlope = GetTibiaImplantSlopeAngle(pNormal, pOrigin);
+	info.angleVarus = GetTibiaVarusAngle(pNormal);
+	info.lateralThickness = thickness.lateral;
+	info.medialThickness = thickness.medial;
+	return info;
+}
+
+double ImplantsMatchFinalInfo::GetFemurVarusAngle(const Point& pNormal) const
 {
     Point vectorBone = knee->getDirectVectorFemurAxis();
     LegAngle legAngle;
     
-    cv::Mat vectorImplantMat = femurRotation * (femurImplant.getDirectVectorFemurAxis().ToMatPoint());
-    Point vectorImplant = Point(vectorImplantMat);
+	Point vectorImplant = pNormal;
 
     Plane coronal;
     coronal.init(knee->getFemurDirectVectorAP(), knee->getFemurKneeCenter());
 
     vectorImplant = coronal.getProjectionVector(vectorImplant);
+	vectorBone = coronal.getProjectionVector(vectorBone);
     double angle = legAngle.getAngleBetweenVectors(vectorBone, vectorImplant);
 
     Plane sagital;
@@ -705,26 +724,28 @@ double ImplantsMatchFinalInfo::GetFemurVarusAngle() const
     }
 }
 
-double ImplantsMatchFinalInfo::GetFemurFlexionAngle() const
+double ImplantsMatchFinalInfo::GetFemurFlexionAngle(const Point& pNormal) const
 {
-    Plane sagital;
-    sagital.init(knee->getFemurVectorTEA(), knee->getFemurKneeCenter());
+	Point vectorBone = knee->getDirectVectorFemurAxis();
+	LegAngle legAngle;
 
-    Plane axial;
-    axial.init(knee->getDirectVectorFemurAxis(), knee->getFemurKneeCenter());
-    if (axial.eval(knee->getHipCenter()) < 0)
-    {
-        axial.reverse();
-    }
+	Point vectorImplant = pNormal;
 
-    Point boneAP = knee->getFemurDirectVectorAP();
-    cv::Mat implantAPMat = femurRotation * (femurImplant.getDirectVectorAP().ToMatPoint());
-    Point implantAP = Point(implantAPMat);
-    implantAP = sagital.getProjectionVector(implantAP);
-    LegAngle legAngle;
-    double angle = legAngle.getAngleBetweenVectors(boneAP, implantAP);
+	Plane sagital;
+	sagital.init(knee->getFemurVectorTEA(), knee->getFemurKneeCenter());
 
-    Point newPoint = knee->getFemurKneeCenter() + implantAP;
+	vectorImplant = sagital.getProjectionVector(vectorImplant);
+	vectorBone = sagital.getProjectionVector(vectorBone);
+	double angle = legAngle.getAngleBetweenVectors(vectorBone, vectorImplant);
+
+	Plane axial;
+	axial.init(knee->getDirectVectorFemurAxis(), knee->getFemurKneeCenter());
+	if (axial.eval(knee->getHipCenter()) < 0)
+	{
+		axial.reverse();
+	}
+
+    Point newPoint = knee->getFemurKneeCenter() + vectorImplant;
     if (axial.eval(newPoint) >= 0)
     {
         return angle;
@@ -843,7 +864,7 @@ const itk::Rigid3DTransform<>::Pointer ImplantsMatchFinalInfo::setTibiaVarusAngl
     return getITKTibiaTransform();
 }
 
-double ImplantsMatchFinalInfo::GetTibiaVarusAngle() const
+double ImplantsMatchFinalInfo::GetTibiaVarusAngle(const Point& pNormal) const
 {
 	Point tibiaAxis = knee->getTibiaKneeCenter() - knee->getAnkleCenter();
 	Plane tibiaHelp;
@@ -866,8 +887,7 @@ double ImplantsMatchFinalInfo::GetTibiaVarusAngle() const
 	Plane coronal;
 	coronal.init(boneAP, knee->getTibiaKneeCenter());
 
-	cv::Mat implantAxisMat = tibiaRotation * (tibiaImplant.getTibiaNormalVector().ToMatPoint());
-	Point implantAxis = Point(implantAxisMat);
+	Point implantAxis = pNormal;
 	Point boneAxis = tibiaHelp.getNormalVector();
 
 	boneAxis = coronal.getProjectionVector(boneAxis);
@@ -889,12 +909,10 @@ double ImplantsMatchFinalInfo::GetTibiaVarusAngle() const
     }
 }
 
-ResectionThickness ImplantsMatchFinalInfo::GetTibiaResection() const
+ResectionThickness ImplantsMatchFinalInfo::GetTibiaResection(const Point& pNormal, const Point& pOrigin) const
 {
-    Plane planeTemp = tibiaImplant.getTibiaPlane();
-    planeTemp.reverseByPoint(tibiaImplant.getExteriorPoint());
-
-    Plane tibia = TransformPlane(planeTemp, tibiaRotation, tibiaTranslation);
+	Plane tibia;
+	tibia.init(pNormal, pOrigin);
 
     ResectionThickness result;
     result.lateral = tibia.eval(knee->getLateralPlateau());
@@ -902,12 +920,10 @@ ResectionThickness ImplantsMatchFinalInfo::GetTibiaResection() const
     return result;
 }
 
-ResectionThickness ImplantsMatchFinalInfo::GetFemurResectionCoronal() const
+ResectionThickness ImplantsMatchFinalInfo::GetFemurResectionCoronal(const Point& pNormal, const Point& pOrigin) const
 {
-    Plane planeTemp = femurImplant.getPlaneA();
-    planeTemp.reverseByPoint(femurImplant.getCortexPoint(), false);
-
-    Plane femur = TransformPlane(planeTemp, femurRotation, femurTranslation);
+    Plane femur;
+	femur.init(pNormal, pOrigin);
 
     ResectionThickness result;
     result.lateral = femur.eval(knee->getLateralCondyle());
@@ -1089,11 +1105,10 @@ itk::Vector< double, 3 > ImplantsMatchFinalInfo::SetThicknessFemurAxialLateral(d
     return newTranslation;
 }
 
-ResectionThickness ImplantsMatchFinalInfo::GetFemurResectionAxial() const
+ResectionThickness ImplantsMatchFinalInfo::GetFemurResectionAxial(const Point& pNormal, const Point& pOrigin) const
 {
-    Plane planeTemp = femurImplant.getPlaneC();
-    planeTemp.reverseByPoint(femurImplant.getCortexPoint(), false);
-    Plane femur = TransformPlane(planeTemp, femurRotation, femurTranslation);
+    Plane femur;
+	femur.init(pNormal, pOrigin);
 
     ResectionThickness result;
     result.lateral = femur.eval(knee->getLateralInferiorFemurPoint());
@@ -1373,7 +1388,7 @@ void ImplantsMatchFinalInfo::setTibiaTransform(const itk::Rigid3DTransform<>::Po
     tibiaTranslation = Rigid3DTransformToCVTranslation(pImplantToBoneTibiaTransform);
     updateTibiaImplantVectors();
 }
-
+/*
 void ImplantsMatchFinalInfo::test()
 {
     ResectionThickness tibia = GetTibiaResection();
@@ -1409,3 +1424,4 @@ void ImplantsMatchFinalInfo::test()
     std::cout << "femur bone tea vector: " << onBone << std::endl;
     std::cout << "femur implant tea vector: " << onImplant << std::endl;
 }
+*/

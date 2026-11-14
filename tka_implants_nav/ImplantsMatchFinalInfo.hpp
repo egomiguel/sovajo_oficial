@@ -19,22 +19,45 @@ namespace TKA_NAV
 			double medial, lateral;
 		};
 
+		struct TKA_IMPLANTS_NAV_EXPORT FemurDistalPlaneInfo
+		{
+			double medialThickness, lateralThickness;
+			double angleVarus, angleFlexion;
+		};
+
+		struct TKA_IMPLANTS_NAV_EXPORT FemurPosteriorPlaneInfo
+		{
+			double medialThickness, lateralThickness;
+			double anglePCA, angleTEA;
+		};
+
+		struct TKA_IMPLANTS_NAV_EXPORT TibiaPlaneInfo
+		{
+			double medialThickness, lateralThickness;
+			double angleVarus, angleSlope;
+		};
+
 		class TKA_IMPLANTS_NAV_EXPORT ImplantsMatchFinalInfo
 		{
 		public:
 			ImplantsMatchFinalInfo(Knee* pKnee, const FemurImplant pFemurImplant, const TibiaImplant pTibiaImplant, const itk::Rigid3DTransform<>::Pointer pImplantToBoneFemurTransform, const itk::Rigid3DTransform<>::Pointer pImplantToBoneTibiaTransform);
 			~ImplantsMatchFinalInfo();
-			ResectionThickness GetTibiaResection() const;
-			ResectionThickness GetFemurResectionAxial() const;
-			ResectionThickness GetFemurResectionCoronal() const;
 
-			double GetFemurVarusAngle() const;
-			double GetFemurFlexionAngle() const;
-			double GetFemurImplantTEAAngle() const;
-			double GetFemurImplantPCAAngle() const;
+			FemurDistalPlaneInfo getFemurDistalPlaneInfo(const Point& pNormal, const Point& pOrigin);
+			FemurPosteriorPlaneInfo getFemurPosteriorPlaneInfo(const Point& pNormal, const Point& pOrigin);
+			TibiaPlaneInfo getTibiaPlaneInfo(const Point& pNormal, const Point& pOrigin);
 
-			double GetTibiaVarusAngle() const;
-			double GetTibiaImplantSlopeAngle() const;
+			ResectionThickness GetTibiaResection(const Point& pNormal, const Point& pOrigin) const;
+			ResectionThickness GetFemurResectionAxial(const Point& pNormal, const Point& pOrigin) const;
+			ResectionThickness GetFemurResectionCoronal(const Point& pNormal, const Point& pOrigin) const;
+
+			double GetFemurVarusAngle(const Point& pNormal) const;
+			double GetFemurFlexionAngle(const Point& pNormal) const;
+			double GetFemurImplantTEAAngle(const Point& pNormal) const;
+			double GetFemurImplantPCAAngle(const Point& pNormal) const;
+
+			double GetTibiaVarusAngle(const Point& pNormal) const;
+			double GetTibiaImplantSlopeAngle(const Point& pNormal, const Point& pOrigin) const;
 			double GetTibiaImplantRotationAngle() const;
 
 			std::pair<Point, Point> GetFemurBoneTEALine() const;
@@ -181,7 +204,7 @@ namespace TKA_NAV
 
 			//Knee getKnee() const;
 
-			void test();
+			//void test();
 
 		private:
 
