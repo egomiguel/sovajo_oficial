@@ -18,13 +18,31 @@ set(Boost_COMPILER "-vc142")
 #link_directories(${PCL_LIBRARY_DIRS})
 #add_definitions(${PCL_DEFINITIONS})
 file(GLOB_RECURSE _HDRS "*.hpp" "*.h" "*.hxx")
-file(GLOB_RECURSE _SRCS "*.cpp")
+set(_SRCS
+    BiplanarRegistration.cpp
+    HybridRefinement.cpp
+    CMAESOptimizer.cpp)
 set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 add_library(SPINE_REGISTRATION_DRR SHARED ${_HDRS} ${_SRCS})
 #target_link_libraries(SPINE_REGISTRATION_DRR PRIVATE ${ITK_LIBRARIES} ${OpenCV_LIBS} ${VTK_LIBRARIES} ${PCL_LIBRARIES})
 target_link_libraries(SPINE_REGISTRATION_DRR PRIVATE ${ITK_LIBRARIES} ${OpenCV_LIBS} ${VTK_LIBRARIES})
 
 generate_export_header(SPINE_REGISTRATION_DRR)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    option(SOVAJO_BUILD_TESTS "Build the biplanar registration tests" OFF)
+endif()
+if(SOVAJO_BUILD_TESTS)
+    enable_testing()
+    add_executable(BiplanarDicomTest tests/BiplanarDicomTest.cpp)
+    target_link_libraries(BiplanarDicomTest PRIVATE SPINE_REGISTRATION_DRR ${ITK_LIBRARIES})
+    add_test(NAME BiplanarDicomTest COMMAND BiplanarDicomTest)
+    add_test(NAME Biplanar_regression COMMAND BiplanarDicomTest --self-test)
+    foreach(mode classic hybrid compare)
+        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${mode}")
+        add_test(NAME Biplanar_${mode} COMMAND BiplanarDicomTest --method ${mode})
+        set_tests_properties(Biplanar_${mode} PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${mode}")
+    endforeach()
+endif()
 target_include_directories(${PROJECT_NAME} PUBLIC 
 							"$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>" 
 							"$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>" )
