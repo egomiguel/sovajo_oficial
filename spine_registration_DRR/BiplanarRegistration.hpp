@@ -223,7 +223,19 @@ public:
         const std::vector<PointTypeITK>& apPoints,
         const std::vector<PointTypeITK>& lateralPoints) const;
 
-    /// @brief Refine a starting pose by comparing measured and simulated X-rays.
+    /// @brief Refine one rigid CT-to-bone pose for both views using Classic.
+    ///
+    /// A starting pose is required. Use ComputeInitialPose().ctToBone or an
+    /// external estimate in the same bone frame. Do not pass ctToAP or ctToLateral.
+    ///
+    /// Classic uses coordinate search to maximize the mean intensity NCC of the
+    /// AP and lateral views. It samples the detector grid at strides of 8, 4 and
+    /// 2 pixels along each axis, then evaluates all unmasked pixels at full
+    /// resolution without another optimization step.
+    ///
+    /// @warning A poor starting pose can lead to a local maximum at an adjacent
+    /// vertebral level. Numerical convergence does not verify anatomical alignment.
+    ///
     /// @param ct Fully buffered CT in Hounsfield units (HU), with positive finite
     /// spacing in mm and at least two voxels along each axis.
     /// @param ap Fully buffered AP radiograph; greater intensity must mean greater attenuation.
@@ -234,10 +246,6 @@ public:
     /// @return Result with a pose, status, per-view NCC and both full-resolution DRRs.
     /// A weak or undefined image signal is reported through Status, not an exception.
     ///
-    /// This method does not require a previous ComputeInitialPose() call. It maximizes
-    /// the average of the two view scores, sampling every 8th, 4th and 2nd pixel
-    /// along each axis. The final evaluation uses every unmasked pixel. The search
-    /// is local: a poor starting pose can lead to an incorrect local maximum.
     /// @throws std::invalid_argument For invalid geometry, required DICOM attributes,
     /// transforms, incomplete buffers, mismatched mask regions or invalid ray intervals.
     Result RegisterBiplanar(
@@ -245,7 +253,20 @@ public:
         Rigid::Pointer apToBone, Rigid::Pointer lateralToBone,
         Rigid::Pointer initialCtToBone) const;
 
-    /// Hybrid is experimental, not validated for clinical use.
+    /// @brief Refine the same CT-to-bone starting pose with an explicit method.
+    /// @overload
+    /// @param method Classic is equivalent to the six-argument overload.
+    /// Hybrid uses bounded CMA-ES at detector strides of 4 and 2 pixels, then
+    /// refines at full resolution by default. In automatic mode it tries L-BFGS-B
+    /// and falls back to Powell if pose derivatives are unreliable or the solver
+    /// fails to converge and budget remains.
+    ///
+    /// Hybrid maximizes the mean signed gradient correlation across both views
+    /// by default. It excludes a sample if its center or any neighbor needed for
+    /// the gradient is masked. Both methods return full-resolution DRRs and
+    /// per-view intensity NCC, regardless of the optimization metric.
+    /// @throws std::invalid_argument For an unknown method or invalid inputs.
+    /// @warning Hybrid is experimental and has not been validated for clinical use.
     Result RegisterBiplanar(
         ImageType3D::Pointer ct, ImageType3D::Pointer ap, ImageType3D::Pointer lateral,
         Rigid::Pointer apToBone, Rigid::Pointer lateralToBone,

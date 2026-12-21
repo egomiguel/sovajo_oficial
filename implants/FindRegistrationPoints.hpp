@@ -19,6 +19,12 @@ namespace TKA
 			RegistrationPoints(std::vector<Point> pPoints);
 		};
 
+		enum NumberOfRegistrationPoints
+		{
+			POINTS_32,
+			POINTS_36,
+		};
+
 		class TKA_IMPLANTS_EXPORT FindRegistrationPoints
 		{
 		private:
@@ -46,8 +52,8 @@ namespace TKA
 		public:
 			FindRegistrationPoints(const Knee& pKnee);
 			~FindRegistrationPoints();
-			std::vector<RegistrationPoints> GetRegistrationPointsFemur(std::vector<Point>& pCheckPoints, double& pError);
-			std::vector<RegistrationPoints> GetRegistrationPointsTibia(std::vector<Point>& pCheckPoints, double& pError);
+			std::vector<RegistrationPoints> GetRegistrationPointsFemur(std::vector<Point>& pCheckPoints, NumberOfRegistrationPoints pNumPoints, double& pError);
+			std::vector<RegistrationPoints> GetRegistrationPointsTibia(std::vector<Point>& pCheckPoints, NumberOfRegistrationPoints pNumPoints, double& pError);
 		};
 	}
 }

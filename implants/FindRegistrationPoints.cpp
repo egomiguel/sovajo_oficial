@@ -45,7 +45,7 @@ FindRegistrationPoints::~FindRegistrationPoints()
     delete data;*/
 }
 
-std::vector<RegistrationPoints> FindRegistrationPoints::GetRegistrationPointsFemur(std::vector<Point>& pCheckPoints, double& pError)
+std::vector<RegistrationPoints> FindRegistrationPoints::GetRegistrationPointsFemur(std::vector<Point>& pCheckPoints, NumberOfRegistrationPoints pNumPoints, double& pError)
 {
     vtkNew<vtkImplicitPolyDataDistance> implicitPolyDataDistance;
     implicitPolyDataDistance->SetInput(mKnee.GetFemurPoly());
@@ -78,7 +78,7 @@ std::vector<RegistrationPoints> FindRegistrationPoints::GetRegistrationPointsFem
         sourceCenter = templateObj.centerLeft;
         tScale = (targetSize / templateObj.sizeLeft);
         myTemplatePoints = templateObj.mTemplateLeft;
-        myOfficialPoints = templateObj.mOfficialLeftPoints;
+        myOfficialPoints = (pNumPoints == POINTS_32) ? templateObj.mOfficialLeftPoints32 : templateObj.mOfficialLeftPoints36;
         myCheckPoints = templateObj.mLeftCheckPoints;
     }
     else
@@ -88,7 +88,7 @@ std::vector<RegistrationPoints> FindRegistrationPoints::GetRegistrationPointsFem
         sourceCenter = templateObj.centerRight;
         tScale = (targetSize / templateObj.sizeLeft);
         myTemplatePoints = templateObj.mTemplateRight;
-        myOfficialPoints = templateObj.mOfficialRightPoints;
+        myOfficialPoints = (pNumPoints == POINTS_32) ? templateObj.mOfficialRightPoints32 : templateObj.mOfficialRightPoints36;
         myCheckPoints = templateObj.mRightCheckPoints;
     }
 
@@ -219,7 +219,7 @@ std::vector<RegistrationPoints> FindRegistrationPoints::GetRegistrationPointsFem
     */
 }
 
-std::vector<RegistrationPoints> FindRegistrationPoints::GetRegistrationPointsTibia(std::vector<Point>& pCheckPoints, double& pError)
+std::vector<RegistrationPoints> FindRegistrationPoints::GetRegistrationPointsTibia(std::vector<Point>& pCheckPoints, NumberOfRegistrationPoints pNumPoints, double& pError)
 {
     vtkNew<vtkImplicitPolyDataDistance> implicitPolyDataDistance;
     implicitPolyDataDistance->SetInput(mKnee.GetTibiaPoly());
@@ -248,7 +248,7 @@ std::vector<RegistrationPoints> FindRegistrationPoints::GetRegistrationPointsTib
         sourceCenter = templateObj.centerLeft;
         tScale = ((axisSize.first / templateObj.sizeLeftAP) + (axisSize.second / templateObj.sizeLeftTEA)) / 2.0;
         myTemplatePoints = templateObj.mTemplateLeft;
-        myOfficialPoints = templateObj.mOfficialLeftPoints;
+        myOfficialPoints = (pNumPoints == POINTS_32) ? templateObj.mOfficialLeftPoints32 : templateObj.mOfficialLeftPoints36;
 
         myInterior = templateObj.mOfficialLeftPointsInterior;
         myExterior = templateObj.mOfficialLeftPointsExterior;
@@ -261,7 +261,7 @@ std::vector<RegistrationPoints> FindRegistrationPoints::GetRegistrationPointsTib
         sourceCenter = templateObj.centerRight;
         tScale = ((axisSize.first / templateObj.sizeRightAp) + (axisSize.second / templateObj.sizeRightTea)) / 2.0;
         myTemplatePoints = templateObj.mTemplateRight;
-        myOfficialPoints = templateObj.mOfficialRightPoints;
+        myOfficialPoints = (pNumPoints == POINTS_32) ? templateObj.mOfficialRightPoints32 : templateObj.mOfficialRightPoints36;
 
         myInterior = templateObj.mOfficialRightPointsInterior;
         myExterior = templateObj.mOfficialRightPointsExterior;
